@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin - Okhi Sahrul Barkah, S.Kom</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root{
+      --sidebar-collapsed: 72px;
+      --sidebar-expanded: 260px;
+      --sidebar-bg: #1f2937;
+      --sidebar-fg: #e5e7eb;
+    }
+
+    body{ background:#f6f7fb; font-family: Arial, sans-serif; }
+
+    /* Topbar */
+    .topbar{ height:56px; position:sticky; top:0; z-index:1050; }
+
+    /* Layout */
+    .sidebar{ position:fixed; top:0; left:0; bottom:0; width:var(--sidebar-collapsed);
+      background:var(--sidebar-bg); color:var(--sidebar-fg); box-shadow:rgba(0,0,0,.2) 2px 0 12px;
+      display:flex; flex-direction:column; transition:width .25s ease, transform .25s ease; z-index:1040; }
+
+    .sidebar .brand{ height:56px; display:flex; align-items:center; gap:.6rem; padding:0 .75rem;
+      border-bottom:1px solid rgba(255,255,255,.08); }
+    .brand .logo{ width:34px; height:34px; border-radius:8px; background:linear-gradient(135deg,#3b82f6,#22c55e);
+      display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:700; }
+
+    .profile{ display:flex; align-items:center; gap:.6rem; padding:.75rem; }
+    .profile .avatar{ width:36px; height:36px; border-radius:50%; background:#111; background-size:cover; background-position:center; }
+    .badge-online{ background:#10b981; }
+
+    .nav-sidebar{ padding:.5rem; overflow-y:auto; }
+    .nav-sidebar .nav-link{ color:#cbd5e1; display:flex; align-items:center; gap:.75rem; padding:.6rem .7rem;
+      border-radius:.5rem; transition:background .2s, color .2s; white-space:nowrap; }
+    .nav-sidebar .nav-link:hover{ background:rgba(148,163,184,.15); color:#fff; }
+    .nav-sidebar .nav-link.active{ background:linear-gradient(135deg, rgba(59,130,246,.25), rgba(34,197,94,.25));
+      color:#fff; border:1px solid rgba(59,130,246,.3); }
+
+    /* label text hidden while collapsed */
+    .nav-label, .brand .text, .profile .info{ opacity:0; visibility:hidden; width:0; overflow:hidden; transition:opacity .2s ease; }
+
+    /* Content wrapper margin follows sidebar state */
+    .content-wrapper{ margin-left:var(--sidebar-collapsed); min-height:100vh; display:flex; flex-direction:column; transition:margin-left .25s ease; }
+
+    /* Expanded state (desktop hover or focus-within) */
+    body.sidebar-expanded .sidebar{ width:var(--sidebar-expanded); }
+    body.sidebar-expanded .content-wrapper{ margin-left:var(--sidebar-expanded); }
+    body.sidebar-expanded .nav-label,
+    body.sidebar-expanded .brand .text,
+    body.sidebar-expanded .profile .info{ opacity:1; visibility:visible; width:auto; }
+
+    /* Mobile: sidebar behaves like drawer */
+    @media (max-width: 991.98px){
+      .sidebar{ transform:translateX(-100%); }
+      .sidebar.open{ transform:translateX(0); }
+      .content-wrapper{ margin-left:0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Topbar -->
+  <header class="topbar bg-white border-bottom d-flex align-items-center px-3">
+    <button class="btn btn-outline-secondary me-2" id="btnSidebar">
+      <i class="bi bi-list"></i>
+    </button>
+    <strong id="pageTitle" class="me-auto">Dashboard</strong>
+    <div class="d-flex align-items-center gap-3">
+      <span class="text-muted small" id="userGreeting">Halo, Admin</span>
+      <a href="#" class="btn btn-sm btn-outline-secondary" id="btnLogout"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
+    </div>
+  </header>
+
+  <!-- Sidebar (hover to expand on desktop) -->
+  <aside id="sidebar" class="sidebar" aria-label="Sidebar Navigation">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div class="text">
+        <div class="fw-bold">ADMINISTRATOR</div>
+        <small class="text-white-50">Version 3.0.0</small>
+      </div>
+    </div>
+
+    <div class="profile">
+      <div class="avatar" style="background-image:url('https://i.pravatar.cc/100?img=12');"></div>
+      <div class="info">
+        <div class="small">Admin Utama</div>
+        <span class="badge badge-online small">Online</span>
+      </div>
+    </div>
+
+    <nav class="nav-sidebar nav flex-column">
+      <a class="nav-link active" href="#dashboard"><i class="bi bi-speedometer2"></i> <span class="nav-label">Dashboard</span></a>
+      <a class="nav-link" href="#users"><i class="bi bi-people"></i> <span class="nav-label">Users</span></a>
+      <a class="nav-link" href="#services"><i class="bi bi-hdd-network"></i> <span class="nav-label">Services</span></a>
+      <a class="nav-link" href="#billing"><i class="bi bi-receipt"></i> <span class="nav-label">Billing</span></a>
+      <a class="nav-link" href="#settings"><i class="bi bi-gear"></i> <span class="nav-label">Settings</span></a>
+      <hr class="border-secondary border-opacity-25" />
+      <a class="nav-link" href="#" id="navLogout"><i class="bi bi-box-arrow-right"></i> <span class="nav-label">Logout</span></a>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <div class="content-wrapper">
+    <main class="container-fluid py-4">
+      <!-- DASHBOARD -->
+      <section id="dashboard">
+        <div class="row g-3 mb-4">
+          <div class="col-md-6 col-xl-3">
+            <div class="card h-100">
+              <div class="card-body d-flex align-items-center">
+                <div class="rounded bg-info text-white d-flex align-items-center justify-content-center me-3" style="width:44px;height:44px;"><i class="bi bi-people"></i></div>
+                <div>
+                  <div class="text-muted small">Jumlah User</div>
+                  <div class="h3 mb-0">150</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6 col-xl-3">
+            <div class="card h-100">
+              <div class="card-body d-flex align-items-center">
+                <div class="rounded bg-danger text-white d-flex align-items-center justify-content-center me-3" style="width:44px;height:44px;"><i class="bi bi-hdd-network"></i></div>
+                <div>
+                  <div class="text-muted small">Jumlah Layanan</div>
+                  <div class="h3 mb-0">45</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6 col-xl-3">
+            <div class="card h-100">
+              <div class="card-body d-flex align-items-center">
+                <div class="rounded bg-success text-white d-flex align-items-center justify-content-center me-3" style="width:44px;height:44px;"><i class="bi bi-cloud-check"></i></div>
+                <div>
+                  <div class="text-muted small">Status Server</div>
+                  <div class="h3 mb-0">Online</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6 col-xl-3">
+            <div class="card h-100">
+              <div class="card-body d-flex align-items-center">
+                <div class="rounded bg-warning text-white d-flex align-items-center justify-content-center me-3" style="width:44px;height:44px;"><i class="bi bi-coin"></i></div>
+                <div>
+                  <div class="text-muted small">Pendapatan</div>
+                  <div class="h3 mb-0">Rp 5M</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h5 class="mb-3">Daftar User Terbaru</h5>
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Nama</th>
+                <th>Email</th>
+                <th>Tanggal Registrasi</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Budi Santoso</td>
+                <td>budi.santoso@example.id</td>
+                <td>2025-01-15</td>
+                <td><span class="badge bg-success">Aktif</span></td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Siti Nurhaliza</td>
+                <td>siti.nurhaliza@example.id</td>
+                <td>2025-02-20</td>
+                <td><span class="badge bg-success">Aktif</span></td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>Andi Pratama</td>
+                <td>andi.pratama@example.id</td>
+                <td>2025-03-10</td>
+                <td><span class="badge bg-secondary">Tidak Aktif</span></td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>Dewi Lestari</td>
+                <td>dewi.lestari@example.id</td>
+                <td>2025-04-05</td>
+                <td><span class="badge bg-success">Aktif</span></td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td>Rizky Kurniawan</td>
+                <td>rizky.kurniawan@example.id</td>
+                <td>2025-05-12</td>
+                <td><span class="badge bg-success">Aktif</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section id="users" style="display:none">
+        <h4>Users</h4>
+        <p class="text-muted">Kelola akun pengguna: tambah, ubah, nonaktifkan.</p>
+        <div class="card"><div class="card-body">(Form/daftar users akan ditempatkan di sini)</div></div>
+      </section>
+
+      <!-- SERVICES -->
+      <section id="services" style="display:none">
+        <h4>Services</h4>
+        <p class="text-muted">Kelola layanan hosting, domain, dan paket.</p>
+        <div class="card"><div class="card-body">(Konfigurasi layanan di sini)</div></div>
+      </section>
+
+      <!-- BILLING -->
+      <section id="billing" style="display:none">
+        <h4>Billing</h4>
+        <p class="text-muted">Tagihan, pembayaran, dan riwayat transaksi.</p>
+        <div class="card"><div class="card-body">(Tabel billing di sini)</div></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="settings" style="display:none">
+        <h4>Settings</h4>
+        <p class="text-muted">Pengaturan aplikasi & profil.</p>
+        <div class="card"><div class="card-body">(Form pengaturan di sini)</div></div>
+      </section>
+    </main>
+
+    <footer class="bg-light text-center p-3 border-top">
+      <p class="mb-0">&copy; 2025 Website Hosting Sederhana. All rights reserved.</p>
+      <p class="mb-0">Version 3.0.0</p>
+    </footer>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const btnSidebar = document.getElementById('btnSidebar');
+    const pageTitle = document.getElementById('pageTitle');
+    const userGreeting = document.getElementById('userGreeting');
+    const btnLogout = document.getElementById('btnLogout');
+    const navLogout = document.getElementById('navLogout');
+
+    // contoh nama user (bisa diganti server-side)
+    const currentUserName = 'Admin';
+    userGreeting.textContent = `Halo, ${currentUserName}`;
+
+    const isMobile = () => window.matchMedia('(max-width: 991.98px)').matches;
+
+    // Drawer on mobile
+    btnSidebar?.addEventListener('click', () => {
+      if (isMobile()) sidebar.classList.toggle('open');
+    });
+    document.addEventListener('click', (e) => {
+      if (!isMobile()) return;
+      if (!sidebar.contains(e.target) && !btnSidebar.contains(e.target)) sidebar.classList.remove('open');
+    });
+
+    // Hover-to-expand on desktop
+    const addExpand = () => document.body.classList.add('sidebar-expanded');
+    const removeExpand = () => document.body.classList.remove('sidebar-expanded');
+    sidebar.addEventListener('mouseenter', () => { if (!isMobile()) addExpand(); });
+    sidebar.addEventListener('mouseleave', () => { if (!isMobile()) removeExpand(); });
+    sidebar.addEventListener('focusin', () => { if (!isMobile()) addExpand(); });
+    sidebar.addEventListener('focusout', () => { if (!isMobile()) removeExpand(); });
+
+    // Navigation logic
+    const navLinks = document.querySelectorAll('.nav-sidebar .nav-link');
+    const sections = document.querySelectorAll('main section');
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        const target = link.getAttribute('href');
+        if (target && target.startsWith('#')) {
+          e.preventDefault();
+          // show target section, hide others
+          const id = target.substring(1);
+          sections.forEach(sec => sec.style.display = (sec.id === id) ? 'block' : 'none');
+          // active state
+          navLinks.forEach(l => l.classList.remove('active'));
+          link.classList.add('active');
+          // update title
+          pageTitle.textContent = link.querySelector('.nav-label')?.textContent || 'Panel';
+          // close drawer on mobile
+          if (isMobile()) sidebar.classList.remove('open');
+        }
+      });
+    });
+
+    // Fake logout actions
+    const doLogout = (e) => { e.preventDefault(); alert('Logout diklik (implement server-side).'); };
+    btnLogout?.addEventListener('click', doLogout);
+    navLogout?.addEventListener('click', doLogout);
+  </script>
+</body>
+</html>
